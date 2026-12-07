@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'dark');</script>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>EpicScholar | Messages</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body class="es-shell">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#0072ff" />
+        <stop offset="1" stop-color="#ff416c" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Sidebar: links only -->
+  <aside class="sidebar fixed-top-layer" id="sidebar">
+    <nav class="nav-wrap">
+      <a class="nav-item" href="/home"><span>🏠</span><span>Home</span></a>
+      <a class="nav-item-active" href="/messages"><span>✉️</span><span>Messages</span></a>
+      <a class="nav-item" href="/self-study"><span>📖</span><span>Self-Study</span></a>
+      <a class="nav-item" href="/edubot"><span>🤖</span><span>EduBot</span></a>
+      <a class="nav-item" href="/mini-games"><span>🎮</span><span>Mini-Games</span></a>
+    </nav>
+    <div class="sb-divider"></div>
+    <div class="sb-bottom">
+      <a class="nav-item" href="/profile"><span>👤</span><span>Profile</span></a>
+      <button class="theme-toggle" id="themeToggle" role="switch" aria-checked="true" aria-label="Toggle dark mode">
+        <span class="tt-icon">🌙</span><span class="tt-label">Dark mode</span>
+        <span class="tt-track"><span class="tt-thumb"></span></span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Mobile header -->
+  <div class="mobile-header">
+    <h2 class="mobile-header-title">EpicScholar</h2>
+    <div class="mobile-header-actions">
+      <button class="mobile-theme-toggle-btn" id="mobileThemeBtn" aria-label="Toggle theme">☀️</button>
+    </div>
+  </div>
+
+  <!-- App -->
+  <main id="app">
+    <!-- Conversations -->
+    <section id="listPane">
+      <div class="pane-head">
+        <h2 class="grad-text">Messages</h2>
+        <div class="head-acts"><button class="round-btn ghost" id="starBtn" title="Starred messages"><i
+              class="fas fa-star"></i></button><button class="round-btn grad" id="newChatBtn" title="New chat"><i
+              class="fas fa-plus"></i></button></div>
+      </div>
+      <div class="popup" id="newMenu"><button data-new="contact"><i class="fas fa-user"></i> New contact</button><button
+          data-new="group"><i class="fas fa-users"></i> New group</button></div>
+      <div class="status-sec" id="statusSec">
+        <div class="status-title">Status</div>
+        <div class="status-row" id="statusRow"></div>
+      </div>
+      <div class="search-wrap"><i class="fas fa-search"></i><input id="contactSearch" type="search"
+          placeholder="Search..." autocomplete="off"></div>
+      <div class="sort-row">
+        <button id="sortBtn">Latest First <i class="fas fa-chevron-down"></i></button>
+      </div>
+      <div id="contactList"></div>
+    </section>
+
+    <!-- Chat -->
+    <section id="chatPane">
+      <div id="emptyState">
+        <div class="empty-ico grad-text"><i class="fas fa-graduation-cap"></i></div>
+        <h3>Welcome back, scholar 👋</h3>
+        <p>Ask a classmate about tomorrow’s quiz, swap notes, or start a study group — learning is better together.</p>
+        <button class="pill-btn" id="startGroup">Start a study group</button>
+      </div>
+      <div id="chatView" hidden>
+        <header class="chat-head">
+          <button class="round-btn ghost back-btn" id="backBtn"><i class="fas fa-arrow-left"></i></button>
+          <div class="avatar" id="chatAvatar"></div>
+          <div class="chat-title"><b id="chatName"></b><small id="chatStatus"></small></div>
+          <button class="round-btn ghost" id="chatSearchBtn" title="Search in chat"><i
+              class="fas fa-search"></i></button>
+          <button class="round-btn ghost" id="infoBtn" title="Info"><i class="fas fa-circle-info"></i></button>
+        </header>
+        <div class="sel-bar" id="selBar" hidden><button class="round-btn ghost" id="selX" title="Cancel"><i
+              class="fas fa-xmark"></i></button><b id="selCount">0 selected</b>
+          <div class="sel-acts"><button class="round-btn ghost" id="selCopy" title="Copy"><i
+                class="fas fa-copy"></i></button><button class="round-btn ghost" id="selStar" title="Star"><i
+                class="fas fa-star"></i></button><button class="round-btn ghost" id="selFwd" title="Forward"><i
+                class="fas fa-share"></i></button><button class="round-btn ghost" id="selDel" title="Delete"><i
+                class="fas fa-trash"></i></button></div>
+        </div>
+        <div class="csearch" id="chatSearch" hidden>
+          <i class="fas fa-search"></i>
+          <input id="csInput" type="search" placeholder="Search in this chat..." autocomplete="off">
+          <span class="cs-count" id="csCount"></span>
+          <button class="round-btn ghost sm" id="csPrev" title="Previous"><i class="fas fa-chevron-up"></i></button>
+          <button class="round-btn ghost sm" id="csNext" title="Next"><i class="fas fa-chevron-down"></i></button>
+          <button class="round-btn ghost sm" id="csClose" title="Close"><i class="fas fa-xmark"></i></button>
+        </div>
+        <div id="messages"></div>
+        <div id="composerWrap">
+          <button class="to-bottom" id="toBottom" title="Latest messages"><i class="fas fa-chevron-down"></i><span
+              class="tb-badge" id="tbBadge" hidden></span></button>
+          <div class="popup" id="attachMenu">
+            <button data-pick="cam"><i class="fas fa-camera"></i> Camera</button>
+            <button data-pick="media"><i class="fas fa-image"></i> Photo / Video</button>
+            <button data-pick="doc"><i class="fas fa-file-lines"></i> Document</button>
+            <button data-pick="poll"><i class="fas fa-chart-simple"></i> Poll</button>
+          </div>
+          <div class="popup picker" id="emojiMenu"></div>
+          <div id="replyBar" hidden></div>
+          <div id="tray" hidden></div>
+          <div class="composer" id="composer">
+            <button class="round-btn ghost" id="attachBtn" title="Attach"><i class="fas fa-paperclip"></i></button>
+            <button class="round-btn ghost" id="emojiBtn" title="Emoji"><i class="far fa-face-smile"></i></button>
+            <textarea id="msgInput" rows="1" placeholder="Message..."></textarea>
+            <button class="round-btn grad" id="sendBtn" title="Send"><i class="fas fa-microphone"></i></button>
+          </div>
+          <div class="composer recording" id="recBar" hidden>
+            <button class="round-btn ghost" id="recCancel" title="Cancel"><i class="fas fa-trash"></i></button>
+            <span class="rec-dot"></span><b id="recTime">0:00</b><span class="rec-hint">Recording…</span>
+            <button class="round-btn grad" id="recSend" title="Send"><i class="fas fa-paper-plane"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Info -->
+    <div id="infoBackdrop"></div>
+    <aside id="infoPane">
+      <div class="info-head"><b>Info</b><button class="round-btn ghost" id="infoClose" title="Close"><i
+            class="fas fa-xmark"></i></button></div>
+      <div class="info-inner" id="infoInner"></div>
+    </aside>
+  </main>
+
+  <input type="file" id="mediaInput" accept="image/*,video/*" multiple hidden>
+  <input type="file" id="docInput" multiple hidden>
+  <input type="file" id="stPhotoIn" accept="image/*" multiple hidden>
+  <input type="file" id="stVideoIn" accept="video/*" multiple hidden>
+  <input type="file" id="stAudioIn" accept="audio/*" hidden>
+  <input type="file" id="camInput" accept="image/*" capture="environment" hidden>
+  <div id="menuBackdrop"></div>
+  <div class="popup" id="msgMenu"></div>
+
+  <!-- Status viewer -->
+  <div class="story" id="story">
+    <button class="round-btn st-nav prev" id="stPrev" title="Previous"><i class="fas fa-chevron-left"></i></button>
+    <div class="st-box" id="stBox">
+      <div class="st-media" id="stMedia"></div>
+      <div class="st-top">
+        <div class="st-bars" id="stBars"></div>
+        <div class="st-head">
+          <div id="stAv"></div>
+          <div class="st-who"><b id="stName"></b><small id="stTime"></small></div>
+          <button class="round-btn ghost" id="stClose" title="Close"><i class="fas fa-xmark"></i></button>
+        </div>
+      </div>
+      <div class="st-music" id="stMusic" hidden></div>
+      <div class="st-cap" id="stCap"></div>
+      <div class="st-foot" id="stFoot"></div>
+    </div>
+    <button class="round-btn st-nav next" id="stNext" title="Next"><i class="fas fa-chevron-right"></i></button>
+  </div>
+  <div class="gmodal" id="groupModal">
+    <div class="gcard">
+      <h3 class="grad-text">New group</h3>
+      <div class="search-wrap" style="margin:0"><input id="groupName" type="text"
+          placeholder="Group name (e.g. Calculus Crew)" autocomplete="off" style="padding-left:20px"></div>
+      <div id="groupMembers"></div>
+      <div class="g-actions"><button class="ghost-btn" id="groupCancel">Cancel</button><button class="pill-btn"
+          id="groupCreate">Create</button></div>
+    </div>
+  </div>
+
+  <div class="gmodal" id="musicModal">
+    <div class="gcard mus-card">
+      <h3 class="grad-text" id="musTitle">Add a song</h3>
+      <div id="musBody"></div>
+      <div class="g-actions" id="musActions"></div>
+    </div>
+  </div>
+
+  <!-- In-app camera -->
+  <div class="cam" id="camModal" hidden>
+    <video id="camVideo" playsinline muted autoplay></video>
+    <div class="cam-flash" id="camFlash"></div>
+    <div class="cam-top">
+      <button class="round-btn" id="camClose" title="Close"><i class="fas fa-xmark"></i></button>
+      <button class="round-btn" id="camFlip" title="Switch camera" hidden><i class="fas fa-camera-rotate"></i></button>
+    </div>
+    <div class="cam-bottom">
+      <div class="cam-strip" id="camStrip" hidden></div>
+      <div class="cam-row">
+        <span class="cam-side"></span>
+        <button class="cam-shutter" id="camShutter" aria-label="Take photo"></button>
+        <span class="cam-side"><button class="cam-done" id="camDone" title="Add to message" hidden><i
+              class="fas fa-check"></i><b id="camCount"></b></button></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="feedback-message"></div>
+  <div class="viewer" id="viewer">
+    <div class="v-head">
+      <div><b id="vWho"></b><small id="vWhen"></small></div><span class="v-count" id="vCount"></span>
+      <span class="v-zoomlbl" id="vZoomLbl"></span>
+      <button class="round-btn ghost" id="vZout" title="Zoom out"><i class="fas fa-magnifying-glass-minus"></i></button>
+      <button class="round-btn ghost" id="vZin" title="Zoom in"><i class="fas fa-magnifying-glass-plus"></i></button>
+      <button class="round-btn ghost" id="vClose" title="Close"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="v-stage" id="vStage"></div>
+    <button class="round-btn v-nav prev" id="vPrev"><i class="fas fa-chevron-left"></i></button><button
+      class="round-btn v-nav next" id="vNext"><i class="fas fa-chevron-right"></i></button>
+    <div class="v-cap" id="vCap"></div>
+    <div class="v-thumbs" id="vThumbs"></div>
+  </div>
+  <div class="gmodal" id="dlg">
+    <div class="gcard">
+      <h3 class="grad-text" id="dlgTitle"></h3>
+      <div id="dlgBody"></div>
+      <div id="dlgActions"></div>
+    </div>
+  </div>
+
+  <!-- Mobile bottom bar + drawer -->
+  <div class="mobile-bottom-bar" id="mobileBottomBar">
+    <a href="/home" class="mobile-nav-icon"><i class="fas fa-home"></i></a>
+    <a href="/messages" class="mobile-nav-icon active"><i class="fas fa-envelope"></i></a>
+    <a href="/self-study" class="mobile-nav-icon"><i class="fas fa-book-open"></i></a>
+    <a href="/edubot" class="mobile-nav-icon"><i class="fas fa-robot"></i></a>
+    <a href="/mini-games" class="mobile-nav-icon"><i class="fas fa-gamepad"></i></a>
+    <a href="/profile" class="mobile-nav-icon"><i class="fas fa-user"></i></a>
+  </div>
+  <script src="script.js"></script>
+</body>
+
+</html>
