@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <script>try { document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'dark') } catch (e) { }</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>EpicScholar | Hand Cricket</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0d0d0d;
+            --text: #e9eef8;
+            --muted: rgba(233, 238, 248, .6);
+            --blue: #0072ff;
+            --blue2: #3d9bff;
+            --pink: #ff416c;
+            --grad: linear-gradient(135deg, #0072ff 0%, #ff416c 100%);
+            --card: rgba(24, 24, 24, .72);
+            --glass: rgba(255, 255, 255, .07);
+            --tile: #1b1b1b;
+            --line: rgba(255, 255, 255, .12);
+            --shadow: 0 10px 40px rgba(0, 0, 0, .5);
+            --scroll: rgba(255, 255, 255, .22);
+            --win: #2ecc71;
+            --b1: .2;
+            --b2: .13;
+            --ease: cubic-bezier(.2, .8, .2, 1);
+            color-scheme: dark
+        }
+
+        html[data-theme=light] {
+            --bg: #fff;
+            --text: #111318;
+            --muted: rgba(17, 19, 24, .6);
+            --card: #f5f5f7;
+            --glass: #ebebef;
+            --tile: #fff;
+            --line: rgba(0, 0, 0, .09);
+            --shadow: 0 4px 24px rgba(0, 0, 0, .08);
+            --scroll: rgba(0, 0, 0, .24);
+            --b1: .08;
+            --b2: .06;
+            color-scheme: light
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            -webkit-tap-highlight-color: transparent;
+            scrollbar-width: thin;
+            scrollbar-color: var(--scroll) transparent
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--scroll);
+            border-radius: 10px;
+            border: 3px solid transparent;
+            background-clip: padding-box;
+            transition: background .3s
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--blue);
+            background-clip: padding-box;
+            border: 3px solid transparent
+        }
+
+        html {
+            scrollbar-gutter: stable
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            color: var(--text);
+            background: var(--bg);
+            -webkit-font-smoothing: antialiased;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            transition: background-color .45s, color .45s
+        }
+
+        button {
+            font: inherit;
+            color: inherit;
+            cursor: pointer;
+            border: 0;
+            background: none;
+            touch-action: manipulation
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--blue);
+            outline-offset: 2px;
+            border-radius: 12px
+        }
+
+        .bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none
+        }
+
+        .bg i {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(110px);
+            animation: drift 26s ease-in-out infinite alternate
+        }
+
+        .bg i:nth-child(1) {
+            width: min(60vw, 620px);
+            aspect-ratio: 1;
+            top: -18%;
+            left: -14%;
+            background: var(--blue);
+            opacity: var(--b1)
+        }
+
+        .bg i:nth-child(2) {
+            width: min(55vw, 560px);
+            aspect-ratio: 1;
+            bottom: -20%;
+            right: -14%;
+            background: var(--pink);
+            opacity: var(--b2);
+            animation-duration: 32s
+        }
+
+        @keyframes drift {
+            to {
+                transform: translate(90px, -60px) scale(1.12)
+            }
+        }
+
+        /* header */
+        .top {
+            padding: calc(12px + env(safe-area-inset-top, 0px)) clamp(12px, 3vw, 32px) 4px
+        }
+
+        .top-in {
+            max-width: 1180px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px
+        }
+
+        .group {
+            display: flex;
+            gap: 8px
+        }
+
+        .ibtn {
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 42px;
+            min-width: 42px;
+            padding: 0 12px;
+            border-radius: 13px;
+            background: var(--glass);
+            border: 1px solid var(--line);
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text);
+            text-decoration: none;
+            transition: transform .25s var(--ease), border-color .2s, background .3s, opacity .3s
+        }
+
+        .ibtn:hover {
+            border-color: var(--blue);
+            transform: translateY(-2px)
+        }
+
+        .ibtn:active {
+            transform: scale(.93)
+        }
+
+        .ibtn svg {
+            width: 19px;
+            height: 19px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex: none
+        }
+
+        #themeBtn {
+            padding: 0;
+            width: 42px
+        }
+
+        #themeBtn svg {
+            position: absolute;
+            transition: transform .5s var(--ease), opacity .3s
+        }
+
+        html[data-theme=dark] #themeBtn .sun {
+            transform: rotate(-90deg) scale(.4);
+            opacity: 0
+        }
+
+        html[data-theme=light] #themeBtn .moon {
+            transform: rotate(90deg) scale(.4);
+            opacity: 0
+        }
+
+        #setBtn {
+            transition: transform .25s var(--ease), opacity .3s, max-width .3s
+        }
+
+        body[data-view=pSetup] #setBtn {
+            display: none
+        }
+
+        /* stage + card */
+        .stage {
+            flex: 1;
+            display: grid;
+            place-items: center;
+            padding: clamp(10px, 2vh, 24px) clamp(12px, 3vw, 32px) calc(28px + env(safe-area-inset-bottom, 0px))
+        }
+
+        .card {
+            --w: 560px;
+            width: 100%;
+            max-width: var(--w);
+            background: var(--card);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--line);
+            border-radius: clamp(22px, 4vw, 30px);
+            box-shadow: var(--shadow);
+            padding: clamp(18px, 4.5vw, 38px);
+            transition: max-width .55s var(--ease), background .45s, border-color .45s;
+            animation: rise .7s var(--ease) both
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(.98)
+            }
+        }
+
+        .card[data-view=pGame] {
+            --w: 660px
+        }
+
+        @media(min-width:1200px) {
+            .card {
+                --w: 620px
+            }
+        }
+
+        @media(min-width:1024px) and (min-height:660px) {
+            .card[data-view=pGame] {
+                --w: 1000px
+            }
+        }
+
+        .panel {
+            animation: in .5s var(--ease) both
+        }
+
+        .panel.leave {
+            animation: out .17s ease-in forwards
+        }
+
+        .panel[hidden] {
+            display: none
+        }
+
+        @keyframes in {
+            from {
+                opacity: 0;
+                transform: translateY(14px) scale(.985)
+            }
+        }
+
+        @keyframes out {
+            to {
+                opacity: 0;
+                transform: translateY(-8px) scale(.985)
+            }
+        }
+
+        .title {
+            font-size: clamp(30px, 7vw, 44px);
+            font-weight: 900;
+            letter-spacing: -1.2px;
+            text-align: center;
+            line-height: 1.05;
+            background: var(--grad);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent
+        }
+
+        .sub {
+            text-align: center;
+            color: var(--muted);
+            font-size: clamp(13px, 2.4vw, 15px);
+            margin: 8px auto 22px;
+            line-height: 1.5;
+            max-width: 42ch
+        }
+
+        .h2 {
+            font-size: clamp(21px, 4.5vw, 26px);
+            font-weight: 800;
+            text-align: center;
+            letter-spacing: -.5px
+        }
+
+        .center {
+            text-align: center
+        }
+
+        /* setup controls */
+        .opts {
+            display: grid;
+            gap: 16px 22px
+        }
+
+        @media(min-width:700px) {
+            .opts {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .opts .full {
+                grid-column: 1/-1
+            }
+        }
+
+        .lab {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px
+        }
+
+        .lab small {
+            font-weight: 800;
+            color: var(--blue2);
+            font-size: 15px;
+            font-variant-numeric: tabular-nums
+        }
+
+        .seg {
+            position: relative;
+            display: flex;
+            gap: 2px;
+            padding: 4px;
+            border-radius: 16px;
+            background: var(--glass);
+            border: 1px solid var(--line)
+        }
+
+        .seg .thumb {
+            position: absolute;
+            top: 4px;
+            left: 0;
+            height: calc(100% - 8px);
+            width: 0;
+            border-radius: 12px;
+            background: var(--blue);
+            box-shadow: 0 6px 18px rgba(0, 114, 255, .35);
+            transition: transform .4s var(--ease), width .4s var(--ease);
+            pointer-events: none
+        }
+
+        .seg button {
+            position: relative;
+            overflow: hidden;
+            flex: 1;
+            height: 40px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--muted);
+            transition: color .25s
+        }
+
+        .seg button:hover {
+            color: var(--text)
+        }
+
+        .seg button[aria-pressed=true] {
+            color: #fff
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 30px;
+            background: transparent;
+            cursor: pointer;
+            --p: 20%
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 8px;
+            background: linear-gradient(90deg, var(--blue) var(--p), var(--glass) var(--p));
+            border: 1px solid var(--line)
+        }
+
+        input[type=range]::-moz-range-track {
+            height: 8px;
+            border-radius: 8px;
+            background: var(--glass);
+            border: 1px solid var(--line)
+        }
+
+        input[type=range]::-moz-range-progress {
+            height: 8px;
+            border-radius: 8px;
+            background: var(--blue)
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            margin-top: -9px;
+            border-radius: 50%;
+            background: #fff;
+            border: 3px solid var(--blue);
+            box-shadow: 0 3px 10px rgba(0, 114, 255, .4);
+            transition: transform .2s
+        }
+
+        input[type=range]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            border: 3px solid var(--blue)
+        }
+
+        input[type=range]:active::-webkit-slider-thumb {
+            transform: scale(1.2)
+        }
+
+        .cta,
+        .ghost {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            height: 56px;
+            border-radius: 16px;
+            font-weight: 800;
+            font-size: 16px;
+            transition: transform .25s var(--ease), box-shadow .25s, border-color .2s, color .2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px
+        }
+
+        .cta {
+            background: var(--grad);
+            color: #fff;
+            margin-top: 22px;
+            box-shadow: 0 10px 30px rgba(0, 114, 255, .3)
+        }
+
+        .cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 36px rgba(0, 114, 255, .42)
+        }
+
+        .cta:active {
+            transform: scale(.97)
+        }
+
+        .ghost {
+            height: 50px;
+            font-size: 14px;
+            border: 1px solid var(--line);
+            color: var(--text);
+            margin-top: 10px
+        }
+
+        .ghost:hover {
+            border-color: var(--pink);
+            color: var(--pink);
+            transform: translateY(-2px)
+        }
+
+        .ghost:active {
+            transform: scale(.97)
+        }
+
+        .rip {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .35);
+            transform: scale(0);
+            animation: rip .6s ease-out forwards;
+            pointer-events: none
+        }
+
+        @keyframes rip {
+            to {
+                transform: scale(1);
+                opacity: 0
+            }
+        }
+
+        /* keys */
+        .pad {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin: 18px 0 6px;
+            padding-bottom: 5px
+        }
+
+        .key {
+            position: relative;
+            overflow: hidden;
+            flex: 0 0 clamp(54px, calc((100% - 36px)/4), 84px);
+            aspect-ratio: 1/.92;
+            border-radius: 16px;
+            background: var(--tile);
+            border: 1px solid var(--line);
+            box-shadow: 0 5px 0 var(--blue);
+            font-size: clamp(21px, 4.5vw, 28px);
+            font-weight: 800;
+            color: var(--blue);
+            transition: transform .12s, box-shadow .12s, background .25s, color .25s, opacity .3s
+        }
+
+        .key:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0 var(--blue)
+        }
+
+        .key:active:not(:disabled),
+        .key.sel {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 var(--blue)
+        }
+
+        .key.sel {
+            background: var(--blue);
+            color: #fff
+        }
+
+        .key:disabled {
+            opacity: .4;
+            cursor: default
+        }
+
+        /* toss */
+        .coin {
+            width: 92px;
+            height: 92px;
+            margin: 6px auto 12px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 30px;
+            font-weight: 900;
+            color: #4a3300;
+            background: radial-gradient(circle at 30% 30%, #ffe29a, #f5b942 60%, #c88a14);
+            box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .18), 0 12px 30px rgba(245, 185, 66, .28);
+            transform-style: preserve-3d
+        }
+
+        .coin.spin {
+            animation: flip 1s var(--ease)
+        }
+
+        @keyframes flip {
+            to {
+                transform: rotateY(1260deg) translateY(0)
+            }
+        }
+
+        .pair {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin: 16px 0
+        }
+
+        .who {
+            min-width: 100px;
+            padding: 12px 16px;
+            border-radius: 18px;
+            background: var(--glass);
+            border: 1px solid var(--line)
+        }
+
+        .who span {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 600
+        }
+
+        .who b {
+            font-size: 34px;
+            font-weight: 900
+        }
+
+        /* game */
+        .game {
+            display: grid;
+            gap: 14px
+        }
+
+        @media(min-width:1024px) and (min-height:660px) {
+            .game {
+                grid-template-columns: 1fr 1fr;
+                gap: 40px;
+                align-items: center
+            }
+        }
+
+        .say {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--muted);
+            padding: 3px 0 3px 14px;
+            border-left: 3px solid var(--blue);
+            margin-bottom: 14px;
+            min-height: 26px;
+            display: flex;
+            align-items: center
+        }
+
+        .say.swap {
+            animation: swap .4s var(--ease)
+        }
+
+        @keyframes swap {
+            from {
+                opacity: 0;
+                transform: translateX(-8px)
+            }
+        }
+
+        .score {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: clamp(8px, 2vw, 14px)
+        }
+
+        .team {
+            border-radius: 22px;
+            padding: clamp(12px, 3vw, 20px);
+            background: var(--glass);
+            border: 1px solid var(--line);
+            text-align: center;
+            transition: all .5s var(--ease)
+        }
+
+        .team.on {
+            background: linear-gradient(160deg, #3d9bff, #0072ff);
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 14px 34px rgba(0, 114, 255, .35);
+            transform: translateY(-4px)
+        }
+
+        .team h3 {
+            font-size: 14px;
+            font-weight: 700;
+            opacity: .85
+        }
+
+        .runs {
+            font-size: clamp(46px, 11vw, 72px);
+            font-weight: 900;
+            letter-spacing: -2px;
+            line-height: 1.1;
+            font-variant-numeric: tabular-nums
+        }
+
+        .runs.bump {
+            animation: bump .45s var(--ease)
+        }
+
+        @keyframes bump {
+            40% {
+                transform: scale(1.2)
+            }
+        }
+
+        .pips {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 6px;
+            min-height: 12px
+        }
+
+        .pip {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            border: 2px solid currentColor;
+            opacity: .55;
+            transition: all .35s var(--ease)
+        }
+
+        .pip.x {
+            background: var(--pink);
+            border-color: var(--pink);
+            opacity: 1;
+            transform: scale(1.15)
+        }
+
+        .team.on .pip.x {
+            background: #fff;
+            border-color: #fff
+        }
+
+        .chips {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 14px 0 8px
+        }
+
+        .chip {
+            padding: 8px 16px;
+            border-radius: 99px;
+            font-size: 13px;
+            font-weight: 700;
+            background: var(--grad);
+            color: #fff;
+            transition: transform .3s var(--ease)
+        }
+
+        .chip.tick {
+            animation: bump .4s var(--ease)
+        }
+
+        .bar {
+            height: 6px;
+            border-radius: 6px;
+            background: var(--glass);
+            overflow: hidden
+        }
+
+        .bar i {
+            display: block;
+            height: 100%;
+            width: 100%;
+            border-radius: 6px;
+            background: var(--grad);
+            transition: width .6s var(--ease), filter .3s
+        }
+
+        .bar.low i {
+            animation: blink 1s infinite
+        }
+
+        @keyframes blink {
+            50% {
+                filter: brightness(1.5)
+            }
+        }
+
+        .reveal {
+            display: flex;
+            justify-content: center;
+            gap: clamp(12px, 4vw, 22px);
+            margin: 6px 0 4px;
+            perspective: 700px
+        }
+
+        .hand {
+            position: relative;
+            width: clamp(78px, 22vw, 104px);
+            aspect-ratio: 1/1.1;
+            border-radius: 22px;
+            background: var(--tile);
+            border: 1px solid var(--line);
+            display: grid;
+            place-items: center;
+            font-size: clamp(38px, 9vw, 52px);
+            font-weight: 900;
+            transition: border-color .3s, box-shadow .3s
+        }
+
+        .hand i {
+            position: absolute;
+            bottom: -9px;
+            font-style: normal;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            background: var(--card);
+            padding: 0 8px;
+            border-radius: 6px
+        }
+
+        .hand.idle {
+            color: var(--muted);
+            opacity: .7
+        }
+
+        .hand.bob {
+            animation: bob .21s ease-in-out 3
+        }
+
+        @keyframes bob {
+            50% {
+                transform: translateY(-16px)
+            }
+        }
+
+        .hand.fa {
+            animation: fa .14s ease-in forwards
+        }
+
+        .hand.fb {
+            animation: fb .17s ease-out
+        }
+
+        @keyframes fa {
+            to {
+                transform: rotateY(90deg)
+            }
+        }
+
+        @keyframes fb {
+            from {
+                transform: rotateY(-90deg)
+            }
+        }
+
+        .hand.good {
+            border-color: var(--win);
+            box-shadow: 0 0 0 3px rgba(46, 204, 113, .2), 0 10px 28px rgba(46, 204, 113, .2)
+        }
+
+        .hand.hit {
+            border-color: var(--pink);
+            box-shadow: 0 0 0 3px rgba(255, 65, 108, .22), 0 10px 28px rgba(255, 65, 108, .25);
+            animation: shake .45s
+        }
+
+        @keyframes shake {
+            20% {
+                transform: translateX(-7px)
+            }
+
+            60% {
+                transform: translateX(7px)
+            }
+        }
+
+        .res {
+            text-align: center;
+            font-size: clamp(20px, 4vw, 24px);
+            font-weight: 900;
+            min-height: 34px;
+            margin-top: 14px;
+            letter-spacing: -.4px
+        }
+
+        .res.out {
+            color: var(--pink)
+        }
+
+        .res.run {
+            color: var(--win)
+        }
+
+        .res.dot {
+            color: var(--muted)
+        }
+
+        .res.show {
+            animation: pop .45s var(--ease)
+        }
+
+        @keyframes pop {
+            from {
+                opacity: 0;
+                transform: scale(.6)
+            }
+        }
+
+        .strip {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin: 8px 0;
+            min-height: 30px
+        }
+
+        .dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 12px;
+            font-weight: 800;
+            background: var(--glass);
+            border: 1px solid var(--line);
+            animation: pop .4s var(--ease)
+        }
+
+        .dot.w {
+            background: var(--pink);
+            color: #fff;
+            border-color: transparent
+        }
+
+        .dot.f {
+            background: var(--blue);
+            color: #fff;
+            border-color: transparent
+        }
+
+        .role {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--blue2);
+            margin-top: 12px
+        }
+
+        .role small {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 500;
+            margin-top: 2px
+        }
+
+        .badge {
+            width: 84px;
+            height: 84px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: var(--grad);
+            color: #fff;
+            box-shadow: 0 14px 40px rgba(0, 114, 255, .35);
+            animation: badge .7s var(--ease)
+        }
+
+        .badge svg {
+            width: 40px;
+            height: 40px;
+            stroke: #fff;
+            fill: none;
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round
+        }
+
+        @keyframes badge {
+            from {
+                transform: scale(.3) rotate(-30deg);
+                opacity: 0
+            }
+        }
+
+        .final {
+            display: flex;
+            justify-content: center;
+            gap: clamp(24px, 8vw, 48px);
+            margin: 6px 0 4px
+        }
+
+        .final span {
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 600
+        }
+
+        .final b {
+            display: block;
+            font-size: clamp(34px, 8vw, 46px);
+            font-weight: 900;
+            font-variant-numeric: tabular-nums
+        }
+
+        #fx {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50
+        }
+
+        dialog {
+            margin: auto;
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            background: var(--bg);
+            color: var(--text);
+            padding: 26px;
+            width: min(440px, 92vw);
+            max-height: 88dvh;
+            overflow: auto;
+            box-shadow: var(--shadow)
+        }
+
+        dialog[open] {
+            animation: in .35s var(--ease)
+        }
+
+        dialog::backdrop {
+            background: rgba(0, 0, 0, .55);
+            backdrop-filter: blur(5px)
+        }
+
+        dialog h2 {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 10px
+        }
+
+        dialog p {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--muted)
+        }
+
+        dialog li {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--muted);
+            margin: 0 0 6px 18px
+        }
+
+        dialog li b {
+            color: var(--text)
+        }
+
+        .two {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 16px
+        }
+
+        .two .cta,
+        .two .ghost {
+            margin: 0;
+            height: 48px;
+            font-size: 14px
+        }
+
+        @media(max-width:559px) {
+            #setBtn .lbl {
+                display: none
+            }
+
+            #setBtn {
+                padding: 0;
+                width: 42px
+            }
+        }
+
+        @media(max-width:379px) {
+            .top .lbl2 {
+                display: none
+            }
+
+            .ibtn {
+                padding: 0 10px
+            }
+        }
+
+        @media(max-height:520px) and (orientation:landscape) {
+            .sub {
+                margin-bottom: 12px
+            }
+
+            .key {
+                flex-basis: 56px;
+                aspect-ratio: auto;
+                height: 48px
+            }
+
+            .runs {
+                font-size: 42px
+            }
+
+            .cta {
+                margin-top: 14px;
+                height: 50px
+            }
+
+            .hand {
+                width: 70px
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important
+            }
+        }
+    </style>
+</head>
+
+<body data-view="pSetup">
+    <div class="bg" aria-hidden="true"><i></i><i></i></div>
+    <canvas id="fx" aria-hidden="true"></canvas>
+
+    <header class="top">
+        <div class="top-in">
+            <a class="ibtn" href="/mini-games" aria-label="Back to Mini-Games"><svg viewBox="0 0 24 24">
+                    <path d="M15 18l-6-6 6-6" />
+                </svg><span class="lbl2">Mini-Games</span></a>
+            <div class="group">
+                <button class="ibtn" id="setBtn" aria-label="Back to settings"><svg viewBox="0 0 24 24">
+                        <path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0" />
+                        <circle cx="16" cy="6" r="2" />
+                        <circle cx="8" cy="12" r="2" />
+                        <circle cx="18" cy="18" r="2" />
+                    </svg><span class="lbl">Settings</span></button>
+                <button class="ibtn" id="themeBtn" aria-label="Toggle theme"><svg class="sun" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="4" />
+                        <path
+                            d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+                    </svg><svg class="moon" viewBox="0 0 24 24">
+                        <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" />
+                    </svg></button>
+                <button class="ibtn" id="helpBtn" aria-label="How to play"><svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01" />
+                    </svg></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="stage">
+        <div class="card" id="card" data-view="pSetup">
+
+            <section class="panel" id="pSetup">
+                <h1 class="title">Hand Cricket</h1>
+                <p class="sub">Pick a number against the bot. Match it and you're out.</p>
+                <div class="opts">
+                    <div>
+                        <div class="lab">Numbers per turn</div>
+                        <div class="seg" data-k="max"><button data-v="6">0 – 6</button><button data-v="10">0 –
+                                10</button></div>
+                    </div>
+                    <div>
+                        <div class="lab">Bot difficulty</div>
+                        <div class="seg" data-k="diff"><button data-v="easy">Easy</button><button
+                                data-v="medium">Medium</button><button data-v="hard">Hard</button></div>
+                    </div>
+                    <div>
+                        <div class="lab">Balls per innings</div>
+                        <div class="seg" data-k="balls"><button data-v="6">6</button><button
+                                data-v="12">12</button><button data-v="18">18</button><button data-v="30">30</button>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="lab"><label for="wk">Wickets per innings</label><small id="wkOut">3</small></div>
+                        <input type="range" id="wk" min="1" max="10" value="3">
+                    </div>
+                </div>
+                <button class="cta" id="start">Start match</button>
+            </section>
+
+            <section class="panel center" id="pToss" hidden>
+                <h2 class="h2">Toss time</h2>
+                <p class="sub" style="margin-bottom:14px">Call odd or even, then pick a number. If the total matches
+                    your call, you win.</p>
+                <div class="seg" data-k="call" style="max-width:320px;margin:0 auto"><button data-v="odd">Odd
+                        total</button><button data-v="even">Even total</button></div>
+                <div class="pad" id="tossPad"></div>
+                <div class="coin" id="coin">?</div>
+                <div class="sub" id="tossOut" style="margin:0;min-height:22px"></div>
+            </section>
+
+            <section class="panel center" id="pChoose" hidden>
+                <h2 class="h2" id="chooseTitle"></h2>
+                <div class="pair">
+                    <div class="who"><span>You</span><b id="tY"></b></div>
+                    <div class="who"><span>Bot</span><b id="tB"></b></div>
+                </div>
+                <p class="sub" id="chooseSub"></p>
+                <div id="chooseBtns" style="max-width:360px;margin:0 auto"><button class="cta" data-c="bat"
+                        style="margin-top:0">Bat first</button><button class="ghost" data-c="bowl">Bowl first</button>
+                </div>
+            </section>
+
+            <section class="panel game" id="pGame" hidden>
+                <div>
+                    <div class="say" id="say"></div>
+                    <div class="score">
+                        <div class="team" id="tmYou">
+                            <h3>You</h3>
+                            <div class="runs" id="rYou">0</div>
+                            <div class="pips" id="pipYou"></div>
+                        </div>
+                        <div class="team" id="tmBot">
+                            <h3>Bot</h3>
+                            <div class="runs" id="rBot">0</div>
+                            <div class="pips" id="pipBot"></div>
+                        </div>
+                    </div>
+                    <div class="chips"><span class="chip" id="cBalls"></span><span class="chip" id="cTarget"></span>
+                    </div>
+                    <div class="bar" id="bar"><i id="barFill"></i></div>
+                </div>
+                <div>
+                    <div class="reveal" id="reveal"></div>
+                    <div class="res" id="res"></div>
+                    <div class="strip" id="strip"></div>
+                    <div class="role" id="role"></div>
+                    <div class="pad" id="pad"></div>
+                </div>
+            </section>
+
+            <section class="panel center" id="pEnd" hidden>
+                <div class="badge" id="eIcon"></div>
+                <h2 class="h2" id="eTitle"></h2>
+                <p class="sub" id="eSub" style="margin-bottom:12px"></p>
+                <div class="final">
+                    <div><span>You</span><b id="fY"></b></div>
+                    <div><span>Bot</span><b id="fB"></b></div>
+                </div>
+                <div style="max-width:380px;margin:0 auto"><button class="cta" id="again">Play again</button><button
+                        class="ghost" id="menu">Back to settings</button></div>
+            </section>
+
+        </div>
+    </main>
+
+    <dialog id="help">
+        <h2>How to play</h2>
+        <ul>
+            <li>Both players pick a number at the same time.</li>
+            <li><b>Different numbers:</b> the batter scores their number as runs.</li>
+            <li><b>Same number:</b> the batter is out.</li>
+            <li>An innings ends when balls or wickets run out.</li>
+            <li>The second batter wins by passing the first score.</li>
+            <li>Picking 0 is a dot ball. It is only out if the bot also picks 0.</li>
+            <li>On a keyboard, press a digit key to pick that number.</li>
+        </ul>
+        <button class="cta" style="height:46px;margin-top:10px" id="helpOk">Got it</button>
+    </dialog>
+    <dialog id="leave">
+        <h2>Leave this match?</h2>
+        <p>Your current score will be lost. You can change the settings and start a new match.</p>
+        <div class="two"><button class="ghost" id="stay">Keep playing</button><button class="cta" id="goSet">Back to
+                settings</button></div>
+    </dialog>
+
+    <script>
+        const $ = id => document.getElementById(id), card = $('card');
+        const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
+        const rnd = n => Math.floor(Math.random() * (n + 1));
+        const store = (k, v) => { try { localStorage.setItem(k, v) } catch (e) { } };
+        const load = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
+        const cfg = Object.assign({ max: 6, diff: 'easy', balls: 12, wk: 3, call: 'odd' }, (() => { try { return JSON.parse(load('hc_cfg')) || {} } catch (e) { return {} } })());
+        let G = null, busy = false, hist = [], token = 0, cur = 'pSetup', sound = load('sound') !== 'off';
+        const later = (fn, ms) => { const t = token; setTimeout(() => { if (t === token) fn() }, ms) };
+
+        /* sound */
+        let ac;
+        function beep(f, d = .1, t = 'sine', v = .07) { if (!sound) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.type = t; o.frequency.value = f; g.gain.setValueAtTime(v, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + d) } catch (e) { } }
+        const sfx = { tap: () => beep(520, .06), tick: () => beep(330, .05, 'square', .03), run: r => beep(420 + r * 40, .12, 'triangle'), out: () => { beep(220, .18, 'sawtooth'); setTimeout(() => beep(150, .3, 'sawtooth'), 130) }, win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, .18, 'triangle'), i * 110)), lose: () => [330, 262, 196].forEach((f, i) => setTimeout(() => beep(f, .22, 'triangle'), i * 140)) };
+        $('themeBtn').onclick = () => { const n = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = n; store('theme', n) };
+        $('helpBtn').onclick = () => $('help').showModal(); $('helpOk').onclick = () => $('help').close();
+
+        /* ripple */
+        document.addEventListener('pointerdown', e => { const el = e.target.closest('.key,.cta,.ghost,.seg button,.ibtn'); if (!el || el.disabled || reduced) return; const r = el.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2, p = document.createElement('span'); p.className = 'rip'; p.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`; el.appendChild(p); setTimeout(() => p.remove(), 620) });
+
+        /* segmented controls with sliding thumb */
+        function thumb(seg, snap) { let t = seg.querySelector('.thumb'); if (!t) { t = document.createElement('i'); t.className = 'thumb'; seg.prepend(t) } const b = seg.querySelector('[aria-pressed=true]'); if (!b || !b.offsetWidth) return; if (snap) t.style.transition = 'none'; t.style.width = b.offsetWidth + 'px'; t.style.transform = `translateX(${b.offsetLeft}px)`; if (snap) { void t.offsetWidth; t.style.transition = '' } }
+        const thumbs = snap => document.querySelectorAll('.seg').forEach(s => thumb(s, snap));
+        if (window.ResizeObserver) { const ro = new ResizeObserver(es => es.forEach(e => thumb(e.target, true))); document.querySelectorAll('.seg').forEach(s => ro.observe(s)) }
+        card.addEventListener('transitionend', e => { if (e.target === card && e.propertyName === 'max-width') thumbs(true) });
+        document.querySelectorAll('.seg').forEach(s => {
+            const k = s.dataset.k; s.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v) === String(cfg[k])));
+            s.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; s.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); const v = b.dataset.v; cfg[k] = isNaN(v) ? v : +v; store('hc_cfg', JSON.stringify(cfg)); thumb(s); sfx.tap() });
+        });
+        const wk = $('wk'); wk.value = cfg.wk;
+        const paintWk = () => { $('wkOut').textContent = wk.value; wk.style.setProperty('--p', ((wk.value - 1) / 9 * 100) + '%') }; paintWk();
+        wk.oninput = () => { cfg.wk = +wk.value; paintWk(); store('hc_cfg', JSON.stringify(cfg)) };
+        addEventListener('resize', thumbs); document.fonts && document.fonts.ready.then(thumbs); addEventListener('load', thumbs); thumbs();
+
+        /* navigation */
+        function show(id) {
+            const from = $(cur), to = $(id); if (from === to) return; cur = id;
+            const go = () => { from.hidden = true; from.classList.remove('leave'); to.hidden = false; card.dataset.view = id; document.body.dataset.view = id; thumbs(true) };
+            from.classList.add('leave'); setTimeout(go, reduced ? 0 : 170);
+        }
+        function resetToSettings() { token++; busy = false; G = null; show('pSetup'); sfx.tap() }
+        $('setBtn').onclick = () => { if (cur === 'pGame' && G && !G.over) $('leave').showModal(); else resetToSettings() };
+        $('stay').onclick = () => $('leave').close();
+        $('goSet').onclick = () => { $('leave').close(); resetToSettings() };
+        $('menu').onclick = resetToSettings;
+
+        function makePad(el, fn) { el.innerHTML = ''; for (let i = 0; i <= cfg.max; i++) { const b = document.createElement('button'); b.className = 'key'; b.textContent = i; b.setAttribute('aria-label', 'Pick ' + i); b.onclick = () => fn(i, b); el.appendChild(b) } }
+        const lock = (el, v) => el.querySelectorAll('.key').forEach(k => { k.disabled = v; if (!v) k.classList.remove('sel') });
+        document.addEventListener('keydown', e => { if (document.querySelector('dialog[open]') || busy || !/^\d$/.test(e.key)) return; const el = cur === 'pGame' ? $('pad') : cur === 'pToss' ? $('tossPad') : null; const b = el && el.children[+e.key]; if (b && !b.disabled) b.click() });
+
+        /* toss */
+        function openToss() { token++; busy = false; $('coin').textContent = '?'; $('tossOut').textContent = ''; makePad($('tossPad'), doToss); show('pToss') }
+        $('start').onclick = () => { sfx.tap(); openToss() };
+        $('again').onclick = () => { sfx.tap(); openToss() };
+        function doToss(n, btn) {
+            if (busy) return; busy = true; sfx.tap(); lock($('tossPad'), true); btn.classList.add('sel');
+            const b = rnd(cfg.max), sum = n + b, even = sum % 2 === 0, won = (cfg.call === 'even') === even, coin = $('coin');
+            coin.textContent = ''; coin.classList.remove('spin'); void coin.offsetWidth; coin.classList.add('spin');
+            later(() => { coin.textContent = sum; $('tossOut').textContent = `${n} + ${b} = ${sum}, which is ${even ? 'even' : 'odd'}` }, 520);
+            later(() => {
+                busy = false; $('tY').textContent = n; $('tB').textContent = b; $('chooseTitle').textContent = won ? 'You won the toss' : 'Bot won the toss';
+                if (won) { $('chooseSub').textContent = 'Choose how to start.'; $('chooseBtns').hidden = false; show('pChoose') }
+                else { const botBats = Math.random() < .5; $('chooseSub').textContent = `Bot chose to ${botBats ? 'bat' : 'bowl'} first.`; $('chooseBtns').hidden = true; show('pChoose'); later(() => begin(botBats ? 'bowl' : 'bat'), 1700) }
+            }, 1500);
+        }
+        $('chooseBtns').onclick = e => { const b = e.target.closest('button'); if (b) { sfx.tap(); begin(b.dataset.c) } };
+
+        /* match */
+        const say = t => { const s = $('say'); s.textContent = t; s.classList.remove('swap'); void s.offsetWidth; s.classList.add('swap') };
+        const pips = (el, n) => el.innerHTML = '<i class="pip"></i>'.repeat(n);
+        function begin(first) {
+            token++; hist = []; busy = false;
+            G = { inn: 1, bat: first === 'bat' ? 'you' : 'bot', you: 0, bot: 0, wy: 0, wb: 0, left: cfg.balls, target: null, over: false };
+            $('rYou').textContent = 0; $('rBot').textContent = 0; pips($('pipYou'), cfg.wk); pips($('pipBot'), cfg.wk);
+            $('reveal').innerHTML = '<div class="hand idle">–<i>You</i></div><div class="hand idle">–<i>Bot</i></div>';
+            $('res').textContent = ''; $('strip').innerHTML = ''; makePad($('pad'), play); paint(); show('pGame');
+            say(G.bat === 'you' ? 'You bat first. Pick a number the bot won\'t.' : 'Bot bats first. Match its number to take a wicket.');
+        }
+        function count(el, to) { const from = +el.textContent || 0; if (from === to || reduced) { el.textContent = to; return } const t0 = performance.now(); (function f(t) { const p = Math.min((t - t0) / 450, 1); el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f) })(t0) }
+        function paint() {
+            count($('rYou'), G.you); count($('rBot'), G.bot);
+            $('pipYou').querySelectorAll('.pip').forEach((p, i) => p.classList.toggle('x', i < G.wy));
+            $('pipBot').querySelectorAll('.pip').forEach((p, i) => p.classList.toggle('x', i < G.wb));
+            $('tmYou').classList.toggle('on', G.bat === 'you'); $('tmBot').classList.toggle('on', G.bat === 'bot');
+            const sc = G.bat === 'you' ? G.you : G.bot;
+            $('cBalls').textContent = `Balls left: ${G.left}`;
+            $('cTarget').textContent = G.target == null ? 'First innings' : `Need ${Math.max(G.target - sc, 0)} from ${G.left}`;
+            $('barFill').style.width = (G.left / cfg.balls * 100) + '%'; $('bar').classList.toggle('low', G.left <= 2 && G.left > 0);
+            $('role').innerHTML = G.bat === 'you' ? 'You are batting<small>Pick the number you want to score</small>' : 'You are bowling<small>Match the bot\'s number to get it out</small>';
+        }
+        function botPick() {
+            const m = cfg.max, batting = G.bat === 'bot';
+            if (cfg.diff === 'easy' || !hist.length) return rnd(m);
+            const w = Array(m + 1).fill(0); hist.slice(-12).reverse().forEach((n, i) => w[n] += Math.pow(cfg.diff === 'hard' ? .8 : .9, i));
+            const top = w.indexOf(Math.max(...w));
+            if (Math.random() > (cfg.diff === 'hard' ? .6 : .35)) return rnd(m);
+            if (!batting) return top;
+            let n, g = 0; do { n = Math.max(rnd(m), rnd(m)) } while (n === top && m > 0 && ++g < 20); return n;
+        }
+        function play(y, btn) {
+            if (busy || !G) return; busy = true; sfx.tap();
+            const b = botPick(); hist.push(y); lock($('pad'), true); btn.classList.add('sel');
+            const out = y === b, runs = G.bat === 'you' ? y : b;
+            const rv = $('reveal'); rv.innerHTML = '<div class="hand bob">?<i>You</i></div><div class="hand bob">?<i>Bot</i></div>';
+            const h = [...rv.children]; $('res').textContent = '';
+            [0, 210, 420].forEach(t => later(sfx.tick, t));
+            later(() => h.forEach(x => { x.classList.remove('bob'); x.classList.add('fa') }), 640);
+            later(() => { h[0].firstChild.textContent = y; h[1].firstChild.textContent = b; h.forEach(x => { x.classList.remove('fa'); x.classList.add('fb') }) }, 790);
+            later(() => resolve(out, runs, h), 980);
+            G.left--;
+        }
+        function resolve(out, runs, h) {
+            const res = $('res'), d = document.createElement('span'); d.className = 'dot';
+            const youBat = G.bat === 'you';
+            if (out) {
+                youBat ? G.wy++ : G.wb++; res.textContent = 'OUT!'; res.className = 'res out'; d.textContent = 'W'; d.classList.add('w'); h.forEach(x => x.classList.add('hit')); sfx.out();
+                say(youBat ? 'Out. The bot matched your number.' : 'Got it. You matched the bot\'s number.')
+            }
+            else {
+                youBat ? G.you += runs : G.bot += runs; res.textContent = runs ? `+${runs} run${runs > 1 ? 's' : ''}` : 'Dot ball'; res.className = 'res ' + (runs ? 'run' : 'dot'); d.textContent = runs; if (runs) { d.classList.add('f'); h[youBat ? 0 : 1].classList.add('good') } sfx.run(runs);
+                say(runs >= (cfg.max === 6 ? 6 : 9) ? 'Huge shot!' : runs === 0 ? 'No run on that ball.' : `${youBat ? 'You score' : 'Bot scores'} ${runs}.`);
+                const r = $(youBat ? 'rYou' : 'rBot'); r.classList.remove('bump'); void r.offsetWidth; r.classList.add('bump')
+            }
+            res.classList.add('show');
+            const st = $('strip'); st.appendChild(d); if (st.children.length > 8) st.firstChild.remove();
+            paint(); $('cBalls').classList.remove('tick'); void $('cBalls').offsetWidth; $('cBalls').classList.add('tick');
+            later(next, out ? 1000 : 750);
+        }
+        function next() {
+            const sc = G.bat === 'you' ? G.you : G.bot, wk = G.bat === 'you' ? G.wy : G.wb;
+            if ((G.inn === 2 && sc >= G.target) || G.left <= 0 || wk >= cfg.wk) {
+                if (G.inn === 2) return finish();
+                G.inn = 2; G.target = sc + 1; G.bat = G.bat === 'you' ? 'bot' : 'you'; G.left = cfg.balls;
+                $('strip').innerHTML = ''; $('res').textContent = '';
+                $('reveal').innerHTML = '<div class="hand idle">–<i>You</i></div><div class="hand idle">–<i>Bot</i></div>';
+                say(`Innings over. ${G.bat === 'you' ? 'You need' : 'Bot needs'} ${G.target} to win.`); paint();
+            }
+            busy = false; lock($('pad'), false);
+        }
+        const ICON = { win: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', lose: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>', tie: '<svg viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></svg>' };
+        function finish() {
+            G.over = true; const tie = G.you === G.bot, won = G.you > G.bot; let k, title, sub;
+            const spare = `${G.left} ball${G.left === 1 ? '' : 's'} to spare`;
+            if (tie) { k = 'tie'; title = 'It\'s a tie'; sub = 'Both sides finished level. Play again to settle it.' }
+            else if (won) { k = 'win'; title = 'You won!'; sub = G.bat === 'you' ? `You chased it down with ${spare}.` : `You defended it by ${G.you - G.bot} run${G.you - G.bot > 1 ? 's' : ''}.` }
+            else { k = 'lose'; title = 'Bot won'; sub = G.bat === 'bot' ? `Bot chased it down with ${spare}.` : `You fell short by ${G.bot - G.you} run${G.bot - G.you > 1 ? 's' : ''}.` }
+            $('eIcon').innerHTML = ICON[k]; $('eTitle').textContent = title; $('eSub').textContent = sub; $('fY').textContent = G.you; $('fB').textContent = G.bot;
+            later(() => { busy = false; show('pEnd'); if (k === 'win') { sfx.win(); confetti() } else if (k === 'lose') sfx.lose() }, 600);
+        }
+
+        /* confetti */
+        function confetti() {
+            if (reduced) return; const c = $('fx'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+            const cols = ['#0072ff', '#ff416c', '#3d9bff', '#f5b942', '#2ecc71'];
+            const ps = Array.from({ length: 130 }, () => ({ x: innerWidth / 2 + (Math.random() - .5) * 200, y: innerHeight * .45, vx: (Math.random() - .5) * 14, vy: -Math.random() * 13 - 4, s: Math.random() * 7 + 4, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[rnd(4)] }));
+            const t0 = performance.now();
+            (function f(t) {
+                const e = t - t0; x.clearRect(0, 0, c.width, c.height);
+                ps.forEach(p => { p.vy += .35; p.x += p.vx; p.y += p.vy; p.r += p.vr; x.save(); x.globalAlpha = Math.max(0, 1 - e / 2600); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .6); x.restore() });
+                if (e < 2600) requestAnimationFrame(f); else x.clearRect(0, 0, c.width, c.height)
+            })(t0);
+        }
+    </script>
+</body>
+
+</html>
